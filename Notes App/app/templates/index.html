@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Notes App | Přehled{% endblock %}
+{% block content %}
+<!-- Globální vyhledávání poznámek -->
+<section class="toolbar">
+    <form method="get" class="search-form">
+        <input type="search" name="q" placeholder="Hledat v názvu, obsahu, tazích..." value="{{ search_query }}" />
+        {% if selected_tag %}
+            <input type="hidden" name="tag" value="{{ selected_tag }}" />
+        {% endif %}
+        <button class="btn" type="submit">Hledat</button>
+    </form>
+</section>
+
+<section class="layout-grid">
+    <!-- Levý panel: filtrování podle tagů -->
+    <aside class="panel">
+        <h2>Filtr tagů</h2>
+        <a class="tag {% if not selected_tag %}active{% endif %}" href="{{ url_for('app.home', q=search_query) }}">Vše</a>
+        {% for tag in tags %}
+            <a class="tag {% if selected_tag == tag.name|lower %}active{% endif %}" href="{{ url_for('app.home', q=search_query, tag=tag.name) }}">#{{ tag.name }}</a>
+        {% endfor %}
+    </aside>
+
+    <!-- Pravý panel: seznam poznámek -->
+    <section>
+        <div class="cards-header">
+            <h1>Moje poznámky</h1>
+            <a class="btn" href="{{ url_for('app.note_create') }}">+ Přidat</a>
+        </div>
+
+        {% if notes %}
+            <!-- Karty s poznámkami -->
+            <div class="cards">
+                {% for note in notes %}
+                    <article class="card">
+                        <h3>
+                            <a href="{{ url_for('app.note_detail', note_id=note.id) }}">
+                                {% if search_hits.get(note.id) %}
+                                    {{ search_hits[note.id].title_hl|safe }}
+                                {% else %}
+                                    {{ note.title }}
+                                {% endif %}
+                            </a>
+                        </h3>
+                        <p>
+                            {% if search_hits.get(note.id) %}
+                                {{ search_hits[note.id].content_snippet|safe }}
+                            {% else %}
+                                {{ note.content[:180] }}{% if note.content|length > 180 %}…{% endif %}
+                            {% endif %}
+                        </p>
+                        <div class="tag-row">
+                            {% for tag in note.tags %}
+                                <span class="tag-badge">#{{ tag.name }}</span>
+                            {% endfor %}
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <!-- Stav bez výsledků -->
+            <p class="empty">Žádné poznámky neodpovídají filtru nebo hledání.</p>
+        {% endif %}
+    </section>
+</section>
+{% endblock %}

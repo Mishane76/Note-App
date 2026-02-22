@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{% if note %}Upravit{% else %}Nová poznámka{% endif %} | Notes App{% endblock %}
+{% block content %}
+<!-- Formulář pro vytvoření / editaci poznámky -->
+<section class="form-card">
+    <h1>{% if note %}Upravit poznámku{% else %}Nová poznámka{% endif %}</h1>
+    <form method="post" class="note-form">
+        <!-- Pole title, content a CSV tagy -->
+        <label>Název</label>
+        <input name="title" required maxlength="180" value="{{ note.title if note else '' }}" />
+
+        <label>Obsah</label>
+        <textarea name="content" rows="14" required>{{ note.content if note else '' }}</textarea>
+
+        <label>Tagy (oddělit čárkou)</label>
+        <input name="tags" placeholder="např. práce, python, nápad" value="{% if note %}{% for tag in note.tags %}{{ tag.name }}{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}" />
+
+        <button class="btn" type="submit">Uložit</button>
+    </form>
+</section>
+{% endblock %}

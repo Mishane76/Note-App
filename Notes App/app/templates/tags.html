@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Tag manager | Notes App{% endblock %}
+{% block content %}
+<!-- Správa tagů: vytvoření + smazání -->
+<section class="form-card">
+    <h1>Tag manager</h1>
+    <form action="{{ url_for('app.tag_create_form') }}" method="post" class="inline-form">
+        <input name="name" maxlength="50" required placeholder="nový tag" />
+        <button class="btn" type="submit">Přidat tag</button>
+    </form>
+
+    <!-- Seznam existujících tagů -->
+    <div class="tag-list">
+        {% for tag in tags %}
+            <div class="tag-item">
+                <span class="tag-badge">#{{ tag.name }}</span>
+                <form method="post" action="{{ url_for('app.tag_delete_form', tag_id=tag.id) }}">
+                    <button type="submit" class="btn btn-danger">Smazat</button>
+                </form>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

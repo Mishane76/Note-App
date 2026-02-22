@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ note.title }} | Notes App{% endblock %}
+{% block content %}
+<!-- Detail jedné poznámky -->
+<article class="detail-card">
+    <!-- Hlavička: název + akce -->
+    <div class="detail-header">
+        <h1>{{ note.title }}</h1>
+        <div class="actions">
+            <a class="btn" href="{{ url_for('app.note_edit', note_id=note.id) }}">Upravit</a>
+            <form action="{{ url_for('app.note_delete', note_id=note.id) }}" method="post">
+                <button class="btn btn-danger" type="submit">Smazat</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Přehled tagů poznámky -->
+    <div class="tag-row">
+        {% for tag in note.tags %}
+            <span class="tag-badge">#{{ tag.name }}</span>
+        {% endfor %}
+    </div>
+
+    <!-- Obsah poznámky + metadata -->
+    <pre class="note-content">{{ note.content }}</pre>
+    <p class="meta">Vytvořeno: {{ note.created_at.strftime('%d.%m.%Y %H:%M') }} · Aktualizováno: {{ note.updated_at.strftime('%d.%m.%Y %H:%M') }}</p>
+</article>
+{% endblock %}
